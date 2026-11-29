@@ -98,7 +98,7 @@ def main():
     fig, axes = plt.subplots(2, 2, figsize=(14, 10))
     for ax, (_, draw) in zip(axes.flat, PLOTS):
         draw(ax, data)
-    fig.suptitle("Monte-Carlo π: Parallel Performance Dashboard", fontsize=16)
+    fig.suptitle("Sum of n Numbers: Parallel Performance Dashboard", fontsize=16)
     fig.tight_layout()
     fig.savefig(FIG_DIR / "dashboard.png", dpi=150)
     plt.close(fig)
