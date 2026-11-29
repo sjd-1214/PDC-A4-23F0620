@@ -51,12 +51,12 @@ def load_medians(path=RAW_CSV):
 
 def compute_metrics(medians):
     rows = []
-    sizes = sorted({n for (w, n, _) in medians if w == "pi_serial"})
+    sizes = sorted({n for (w, n, _) in medians if w == "sum_serial"})
     for n in sizes:
-        t_s = medians[("pi_serial", n, 1)]
-        procs = sorted(p for (w, nn, p) in medians if w == "pi_parallel" and nn == n)
+        t_s = medians[("sum_serial", n, 1)]
+        procs = sorted(p for (w, nn, p) in medians if w == "sum_parallel" and nn == n)
         for p in procs:
-            t_p = medians[("pi_parallel", n, p)]
+            t_p = medians[("sum_parallel", n, p)]
             s = speedup(t_s, t_p)
             rows.append({
                 "n": n,
@@ -115,7 +115,7 @@ def _fit_line(xs, ys):
 def isoefficiency_estimate(rows, medians, target=TARGET_E):
     """Estimate the smallest n that keeps E >= target for p = 2, 4, 8, 16."""
     k = (1 - target) / target
-    serial = [(n, t) for (w, n, _), t in medians.items() if w == "pi_serial"]
+    serial = [(n, t) for (w, n, _), t in medians.items() if w == "sum_serial"]
     a = sum(n * t for n, t in serial) / sum(n * n for n, _ in serial)
 
     fits = {}
@@ -131,14 +131,14 @@ def isoefficiency_estimate(rows, medians, target=TARGET_E):
         fits[p_next] = (c_line[0] + c_line[1] * p_next, d_line[0] + d_line[1] * p_next)
 
     print(f"\nBonus - problem size needed to keep efficiency E >= {target} as p doubles")
-    print(f"(model: T_S = a*n with a = {a:.3e} s/sample;  T_o = c_p + d_p*n)")
+    print(f"(model: T_S = a*n with a = {a:.3e} s/number;  T_o = c_p + d_p*n)")
     print("-" * 64)
-    print(f"{'p':>4} {'c_p (s)':>10} {'d_p (s/sample)':>15} {'minimum n for E>=0.6':>24}")
+    print(f"{'p':>4} {'c_p (s)':>10} {'d_p (s/number)':>15} {'minimum n for E>=0.6':>24}")
     print("-" * 64)
     for p, (c, d) in sorted(fits.items()):
         denom = k * a - d
         if denom <= 0:
-            need = "not reachable (per-sample overhead too high)"
+            need = "not reachable (per-number overhead too high)"
         else:
             need = f"{max(c / denom, 0):,.0f}"
         tag = "  (extrapolated)" if p not in measured else ""
