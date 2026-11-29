@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <mpi.h>
 
-#define TAG 20
+#define TAG 89
 
 static void check_mpi(int rc, const char *call, int rank)
 {
